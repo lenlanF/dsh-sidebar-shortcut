@@ -274,13 +274,25 @@ Promise.all(pending).then(() => {
     problems.push("uninstalled plugin still has a sidebar row");
   if (!ids.includes("sidebar-shortcut:dsh-better-sidebar"))
     problems.push("installed plugin lost its sidebar row after prune");
+  // The row must be hidden, but the SAVED CONFIG must survive: uninstall +
+  // reinstall is how a plugin update is applied, and wiping localStorage here
+  // would silently reset the user's name/icon/group/order on every update.
   let persisted;
   try { persisted = JSON.parse(storage["dsh-sidebar-shortcut:selected"] || "{}"); } catch (e) { persisted = {}; }
-  if (persisted["ghost-plugin"])
-    problems.push("uninstalled plugin still persisted in localStorage");
+  if (!persisted["ghost-plugin"])
+    problems.push("uninstalled plugin config was destroyed (breaks plugin updates)");
   if (!persisted["dsh-better-sidebar"])
-    problems.push("installed plugin was wrongly pruned from localStorage");
+    problems.push("installed plugin was wrongly removed from localStorage");
   console.log("uninstall regression ids:", JSON.stringify(ids));
+
+  // ---- reinstall after update: the saved config must come back -----------
+  installedBundles = installedBundles.concat([{ name: "ghost-plugin", official: false }]);
+  state.registered.length = 0;
+  mod.apply(ctx);
+  const backIds = state.registered.filter((r) => r.slot === "sidebar.panellist").map((r) => r.id);
+  if (!backIds.includes("sidebar-shortcut:ghost-plugin"))
+    problems.push("reinstalled plugin did not restore its sidebar row");
+  console.log("reinstall-after-update ids:", JSON.stringify(backIds));
 
   // ---- custom order: sidebar rows must follow the saved order list --------
   storage["dsh-sidebar-shortcut:selected"] = JSON.stringify({
