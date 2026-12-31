@@ -1,7 +1,7 @@
 {
   "name": "dsh-sidebar-shortcut",
   "version": "0.9.5",
-  "description": "DSH client plugin: create customizable, collapsible left-sidebar shortcut groups for installed plugins and existing sidebar entries.",
+  "description": "DSH 客户端插件：为已安装插件和已有侧边栏入口创建可自定义、可折叠的左侧边栏快捷分组。",
   "repository": {
     "type": "git",
     "url": "https://github.com/lenlanF/dsh-sidebar-shortcut.git"
